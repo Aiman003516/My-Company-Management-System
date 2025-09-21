@@ -20,12 +20,14 @@ namespace MyCompany_Management_System
         private byte[] selectedImageBytes = null;
         private int selectedEmployeeId = -1;
 
+        // REPLACE YOUR EXISTING EmployeesControl() CONSTRUCTOR WITH THIS ENTIRE BLOCK
         public EmployeesControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             dbManager = new DatabaseManager();
 
+            // Main layout panels (unchanged)
             var mainLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 55F));
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 45F));
@@ -50,42 +52,87 @@ namespace MyCompany_Management_System
 
             var inputPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 10, 20, 20), BackColor = Color.White };
             var lblInputTitle = new Label { Text = "تفاصيل الموظف", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
-            picProfileImage = new PictureBox { Location = new Point(20, 50), Size = new Size(100, 100), BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Gainsboro };
-            btnBrowseImage = new Button { Text = "استعراض...", Location = new Point(20, 155), Size = new Size(100, 30), Font = new Font("Segoe UI", 9F) };
+
+            // Left side for PictureBox
+            picProfileImage = new PictureBox { Dock = DockStyle.Top, Height = 100, BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Gainsboro, Margin = new Padding(10, 0, 10, 5) };
+            btnBrowseImage = new Button { Text = "استعراض...", Dock = DockStyle.Top, Height = 30, Font = new Font("Segoe UI", 9F), Margin = new Padding(10, 0, 10, 0) };
             btnBrowseImage.Click += new EventHandler(btnBrowseImage_Click);
-            int col1_label_x = 150;
-            int col1_input_x = col1_label_x + 90;
-            int row_start_y = 50;
-            int row_spacing = 38;
-            inputPanel.Controls.Add(CreateLabel("الاسم الأول:", col1_label_x, row_start_y));
-            txtFirstName = CreateTextBox(col1_input_x, row_start_y);
-            inputPanel.Controls.Add(txtFirstName);
-            inputPanel.Controls.Add(CreateLabel("اسم العائلة:", col1_label_x, row_start_y + row_spacing));
-            txtLastName = CreateTextBox(col1_input_x, row_start_y + row_spacing);
-            inputPanel.Controls.Add(txtLastName);
-            inputPanel.Controls.Add(CreateLabel("البريد الإلكتروني:", col1_label_x, row_start_y + 2 * row_spacing));
-            txtEmail = CreateTextBox(col1_input_x, row_start_y + 2 * row_spacing);
-            inputPanel.Controls.Add(txtEmail);
-            inputPanel.Controls.Add(CreateLabel("الهاتف:", col1_label_x, row_start_y + 3 * row_spacing));
-            txtPhoneNumber = CreateTextBox(col1_input_x, row_start_y + 3 * row_spacing);
-            inputPanel.Controls.Add(txtPhoneNumber);
-            int col2_label_x = col1_input_x + 220;
-            int col2_input_x = col2_label_x + 90;
-            inputPanel.Controls.Add(CreateLabel("المنصب:", col2_label_x, row_start_y));
-            cmbPosition = CreateComboBox(col2_input_x, row_start_y);
-            inputPanel.Controls.Add(cmbPosition);
-            inputPanel.Controls.Add(CreateLabel("تاريخ التعيين:", col2_label_x, row_start_y + row_spacing));
-            dtpHireDate = new DateTimePicker { Location = new Point(col2_input_x, row_start_y + row_spacing), Size = new Size(180, 25), Font = new Font("Segoe UI", 9F), Format = DateTimePickerFormat.Short };
-            inputPanel.Controls.Add(dtpHireDate);
-            inputPanel.Controls.Add(CreateLabel("الراتب:", col2_label_x, row_start_y + 2 * row_spacing));
-            txtSalary = CreateTextBox(col2_input_x, row_start_y + 2 * row_spacing);
-            inputPanel.Controls.Add(txtSalary);
-            inputPanel.Controls.Add(CreateLabel("القسم:", col2_label_x, row_start_y + 3 * row_spacing));
-            cmbDepartmentID = CreateComboBox(col2_input_x, row_start_y + 3 * row_spacing);
-            inputPanel.Controls.Add(cmbDepartmentID);
-            inputPanel.Controls.Add(CreateLabel("دور المستخدم:", col2_label_x, row_start_y + 4 * row_spacing));
-            cmbRole = CreateComboBox(col2_input_x, row_start_y + 4 * row_spacing);
-            inputPanel.Controls.Add(cmbRole);
+
+            var picturePanel = new Panel { Dock = DockStyle.Left, Width = 140 };
+            picturePanel.Controls.Add(btnBrowseImage);
+            picturePanel.Controls.Add(picProfileImage);
+
+            // Right side for input fields using a TableLayoutPanel
+            var fieldsTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 6 // <-- CHANGED: Added a 6th row to act as a spacer
+            };
+
+            // --- THIS IS THE FIX ---
+            // Define row heights: 5 rows for controls, 1 row for all remaining space
+            fieldsTable.RowStyles.Clear();
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 0
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 1
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 2
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 3
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 4
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F)); // Row 5 (spacer)
+
+            // Define column sizes
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F)); // Labels Col 1
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));   // TextBoxes Col 1
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F)); // Labels Col 2
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));   // TextBoxes Col 2
+
+            // Create and add controls to the table
+            // Row 0
+            txtFirstName = CreateTextBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("الاسم الأول:"), 0, 0);
+            fieldsTable.Controls.Add(txtFirstName, 1, 0);
+
+            cmbPosition = CreateComboBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("المنصب:"), 2, 0);
+            fieldsTable.Controls.Add(cmbPosition, 3, 0);
+
+            // Row 1
+            txtLastName = CreateTextBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("اسم العائلة:"), 0, 1);
+            fieldsTable.Controls.Add(txtLastName, 1, 1);
+
+            dtpHireDate = new DateTimePicker { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9F), Format = DateTimePickerFormat.Short };
+            fieldsTable.Controls.Add(CreateAlignedLabel("تاريخ التعيين:"), 2, 1);
+            fieldsTable.Controls.Add(dtpHireDate, 3, 1);
+
+            // Row 2
+            txtEmail = CreateTextBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("البريد الإلكتروني:"), 0, 2);
+            fieldsTable.Controls.Add(txtEmail, 1, 2);
+
+            txtSalary = CreateTextBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("الراتب:"), 2, 2);
+            fieldsTable.Controls.Add(txtSalary, 3, 2);
+
+            // Row 3
+            txtPhoneNumber = CreateTextBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("الهاتف:"), 0, 3);
+            fieldsTable.Controls.Add(txtPhoneNumber, 1, 3);
+
+            cmbDepartmentID = CreateComboBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("القسم:"), 2, 3);
+            fieldsTable.Controls.Add(cmbDepartmentID, 3, 3);
+
+            // Row 4
+            cmbRole = CreateComboBox(0, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("دور المستخدم:"), 2, 4);
+            fieldsTable.Controls.Add(cmbRole, 3, 4);
+
+            // Set Dock to Fill for all input controls for proper resizing
+            foreach (Control c in new Control[] { txtFirstName, txtLastName, txtEmail, txtPhoneNumber, txtSalary, cmbPosition, cmbDepartmentID, cmbRole })
+            {
+                c.Dock = DockStyle.Fill;
+            }
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.LeftToRight, Height = 60, Padding = new Padding(0, 0, 5, 0) };
             btnAddEmployee = CreateStyledButton("إضافة موظف", Color.FromArgb(70, 115, 115), btnAddEmployee_Click);
@@ -99,7 +146,13 @@ namespace MyCompany_Management_System
             btnCancel.Click += new EventHandler(btnCancel_Click);
             buttonPanel.Controls.AddRange(new Control[] { btnAddEmployee, btnUpdate, btnDelete, btnCancel, btnRefresh });
 
-            inputPanel.Controls.AddRange(new Control[] { lblInputTitle, picProfileImage, btnBrowseImage, buttonPanel });
+            // Add new layout controls to the main input panel
+            inputPanel.Controls.Add(fieldsTable);
+            inputPanel.Controls.Add(picturePanel);
+            inputPanel.Controls.Add(lblInputTitle);
+            inputPanel.Controls.Add(buttonPanel);
+
+            // Add main panels to the user control
             mainLayout.Controls.Add(gridPanel, 0, 0);
             mainLayout.Controls.Add(inputPanel, 0, 1);
             this.Controls.Add(mainLayout);
@@ -107,15 +160,30 @@ namespace MyCompany_Management_System
         }
 
         #region Helper Methods
-        private Label CreateLabel(string text, int x, int y)
+        private Label CreateAlignedLabel(string text)
         {
-            var label = new Label { Text = text, Location = new Point(x, y), AutoSize = true, Font = new Font("Segoe UI", 9F) };
+            var label = new Label
+            {
+                Text = text,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleRight,
+                Font = new Font("Segoe UI", 9F)
+            };
+
             if (text == "دور المستخدم:")
                 label.Name = "lblUserRole";
+
             return label;
         }
-        private TextBox CreateTextBox(int x, int y, int width = 180) { return new TextBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F) }; }
-        private ComboBox CreateComboBox(int x, int y, int width = 180) { return new ComboBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList }; }
+
+        private Label CreateLabel(string text, int x, int y)
+        {
+            // This method is now redirected to the new aligned label method.
+            return CreateAlignedLabel(text);
+        }
+
+        private TextBox CreateTextBox(int x, int y, int width = 180) { return new TextBox { Size = new Size(width, 25), Font = new Font("Segoe UI", 9F) }; }
+        private ComboBox CreateComboBox(int x, int y, int width = 180) { return new ComboBox { Size = new Size(width, 25), Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList }; }
         private Button CreateStyledButton(string text, Color color, EventHandler onClick)
         {
             var button = new Button { Text = text, Size = new Size(150, 40), Font = new Font("Segoe UI", 10, FontStyle.Bold), BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Margin = new Padding(10, 10, 0, 0) };

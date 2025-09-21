@@ -24,7 +24,7 @@ namespace MyCompany_Management_System
             this.BackColor = Color.FromArgb(210, 232, 227);
             dbManager = new DatabaseManager();
 
-            // --- UPDATED TableLayoutPanel for a 3x3 grid ---
+            // The main 3x3 grid layout for the dashboard
             var mainLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -32,6 +32,7 @@ namespace MyCompany_Management_System
                 ColumnCount = 3,
                 RowCount = 3,
             };
+
             // Define column and row styles to be equal
             mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
             mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
@@ -40,7 +41,7 @@ namespace MyCompany_Management_System
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
 
-            // --- Create all 9 stat cards with Arabic titles ---
+            // Create all 9 stat cards with Arabic titles
             Panel employeeCard = CreateStatCard("إجمالي الموظفين", Properties.Resources.user.ToBitmap(), out lblEmployeeCount);
             Panel departmentCard = CreateStatCard("إجمالي الأقسام", Properties.Resources.building.ToBitmap(), out lblDepartmentCount);
             Panel projectCard = CreateStatCard("المشاريع النشطة", Properties.Resources.kanban.ToBitmap(), out lblProjectCount);
@@ -66,24 +67,39 @@ namespace MyCompany_Management_System
             this.Load += new EventHandler(DashboardControl_Load);
         }
 
-        // --- UPDATED CreateStatCard with better alignment ---
+        // --- UPDATED CreateStatCard using TableLayoutPanel for proper RTL alignment ---
         private Panel CreateStatCard(string title, Image icon, out Label numberLabel)
         {
+            // The main container panel for the card
             var panel = new Panel
             {
-                Dock = DockStyle.Fill,
                 BackColor = Color.White,
+                Dock = DockStyle.Fill,
                 Margin = new Padding(15),
-                MinimumSize = new Size(180, 120),
-                RightToLeft = RightToLeft.Yes // Set panel to RTL
+                MinimumSize = new Size(180, 120)
             };
+
+            // This layout panel will manage the positions of the icon and text
+            var cardLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(10),
+                RightToLeft = RightToLeft.Yes, // Set the layout to RTL
+                ColumnCount = 2,
+                RowCount = 2
+            };
+
+            // Column 0 (right side in RTL) for the icon, Column 1 (left side) for text
+            cardLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 50F));
+            cardLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 65F)); // More space for the big number
+            cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 35F));
 
             var iconPictureBox = new PictureBox
             {
                 Image = icon,
-                SizeMode = PictureBoxSizeMode.Zoom,
-                Size = new Size(32, 32),
-                Location = new Point(20, 20)
+                SizeMode = PictureBoxSizeMode.CenterImage,
+                Dock = DockStyle.Fill
             };
 
             numberLabel = new Label
@@ -91,9 +107,9 @@ namespace MyCompany_Management_System
                 Text = "0",
                 Font = new Font("Segoe UI", 24, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 61, 62),
-                Location = new Point(15, 70), // Pushed down
-                AutoSize = true,
-                RightToLeft = RightToLeft.No // Keep number LTR
+                Dock = DockStyle.Fill,
+                RightToLeft = RightToLeft.No, // Numbers should always be LTR
+                TextAlign = ContentAlignment.BottomRight
             };
 
             var titleLabel = new Label
@@ -101,11 +117,18 @@ namespace MyCompany_Management_System
                 Text = title,
                 Font = new Font("Segoe UI", 10, FontStyle.Regular),
                 ForeColor = Color.Gray,
-                Location = new Point(15, 115), // Pushed down
-                AutoSize = true
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.TopRight
             };
 
-            panel.Controls.AddRange(new Control[] { iconPictureBox, numberLabel, titleLabel });
+            // Add controls to the layout panel in their correct cells
+            cardLayout.Controls.Add(iconPictureBox, 0, 0);
+            cardLayout.SetRowSpan(iconPictureBox, 2); // Make the icon span both rows
+
+            cardLayout.Controls.Add(numberLabel, 1, 0); // Text goes in the second column
+            cardLayout.Controls.Add(titleLabel, 1, 1);
+
+            panel.Controls.Add(cardLayout);
             return panel;
         }
 

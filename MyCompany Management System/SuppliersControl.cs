@@ -21,7 +21,7 @@ namespace MyCompany_Management_System
         public SuppliersControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             dbManager = new DatabaseManager();
 
             var mainLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
@@ -49,31 +49,53 @@ namespace MyCompany_Management_System
             var inputPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 10, 20, 20), BackColor = Color.White };
             var lblInputTitle = new Label { Text = "تفاصيل المورد", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
 
-            picLogoImage = new PictureBox { Location = new Point(20, 50), Size = new Size(100, 100), BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Gainsboro };
-            btnBrowseImage = new Button { Text = "استعراض...", Location = new Point(20, 155), Size = new Size(100, 30), Font = new Font("Segoe UI", 9F) };
+            var picturePanel = new Panel { Dock = DockStyle.Left, Width = 140 };
+            picLogoImage = new PictureBox { Dock = DockStyle.Top, Height = 100, BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Gainsboro, Margin = new Padding(10, 0, 10, 5) };
+            btnBrowseImage = new Button { Text = "استعراض...", Dock = DockStyle.Top, Height = 30, Font = new Font("Segoe UI", 9F), Margin = new Padding(10, 0, 10, 0) };
             btnBrowseImage.Click += new EventHandler(btnBrowseImage_Click);
+            picturePanel.Controls.Add(btnBrowseImage);
+            picturePanel.Controls.Add(picLogoImage);
 
-            int col1_label_x = 150;
-            int col1_input_x = col1_label_x + 110;
-            int row_start_y = 50;
-            int row_spacing = 38;
-            inputPanel.Controls.Add(CreateLabel("اسم المورد:", col1_label_x, row_start_y));
-            txtSupplierName = CreateTextBox(col1_input_x, row_start_y);
-            inputPanel.Controls.Add(txtSupplierName);
-            inputPanel.Controls.Add(CreateLabel("اسم جهة الاتصال:", col1_label_x, row_start_y + row_spacing));
-            txtContactName = CreateTextBox(col1_input_x, row_start_y + row_spacing);
-            inputPanel.Controls.Add(txtContactName);
-            inputPanel.Controls.Add(CreateLabel("البريد الإلكتروني:", col1_label_x, row_start_y + 2 * row_spacing));
-            txtEmail = CreateTextBox(col1_input_x, row_start_y + 2 * row_spacing);
-            inputPanel.Controls.Add(txtEmail);
-            int col2_label_x = col1_input_x + 220;
-            int col2_input_x = col2_label_x + 70;
-            inputPanel.Controls.Add(CreateLabel("الهاتف:", col2_label_x, row_start_y));
-            txtPhone = CreateTextBox(col2_input_x, row_start_y);
-            inputPanel.Controls.Add(txtPhone);
-            inputPanel.Controls.Add(CreateLabel("العنوان:", col2_label_x, row_start_y + row_spacing));
-            txtAddress = new TextBox { Location = new Point(col2_input_x, row_start_y + row_spacing), Size = new Size(180, 58), Font = new Font("Segoe UI", 9F), Multiline = true };
-            inputPanel.Controls.Add(txtAddress);
+            var fieldsTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 4
+            };
+
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            txtSupplierName = CreateTextBox();
+            txtContactName = CreateTextBox();
+            txtEmail = CreateTextBox();
+            txtPhone = CreateTextBox();
+            txtAddress = new TextBox { Font = new Font("Segoe UI", 9F), Multiline = true, Dock = DockStyle.Fill };
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("اسم المورد:"), 0, 0);
+            fieldsTable.Controls.Add(txtSupplierName, 1, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("الهاتف:"), 2, 0);
+            fieldsTable.Controls.Add(txtPhone, 3, 0);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("اسم جهة الاتصال:"), 0, 1);
+            fieldsTable.Controls.Add(txtContactName, 1, 1);
+            fieldsTable.Controls.Add(CreateAlignedLabel("العنوان:"), 2, 1);
+            fieldsTable.Controls.Add(txtAddress, 3, 1);
+            fieldsTable.SetRowSpan(txtAddress, 2);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("البريد الإلكتروني:"), 0, 2);
+            fieldsTable.Controls.Add(txtEmail, 1, 2);
+
+            foreach (Control c in new Control[] { txtSupplierName, txtContactName, txtEmail, txtPhone })
+            {
+                c.Dock = DockStyle.Fill;
+            }
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.LeftToRight, Height = 60, Padding = new Padding(0, 0, 5, 0) };
             btnAddSupplier = CreateStyledButton("إضافة مورد", Color.FromArgb(70, 115, 115), btnAddSupplier_Click);
@@ -87,7 +109,10 @@ namespace MyCompany_Management_System
             btnCancel.Click += new EventHandler(btnCancel_Click);
             buttonPanel.Controls.AddRange(new Control[] { btnAddSupplier, btnUpdate, btnDelete, btnCancel, btnRefresh });
 
-            inputPanel.Controls.AddRange(new Control[] { lblInputTitle, picLogoImage, btnBrowseImage, buttonPanel });
+            inputPanel.Controls.Add(fieldsTable);
+            inputPanel.Controls.Add(picturePanel);
+            inputPanel.Controls.Add(lblInputTitle);
+            inputPanel.Controls.Add(buttonPanel);
 
             mainLayout.Controls.Add(gridPanel, 0, 0);
             mainLayout.Controls.Add(inputPanel, 0, 1);
@@ -96,8 +121,9 @@ namespace MyCompany_Management_System
         }
 
         #region Helper Methods
-        private Label CreateLabel(string text, int x, int y) => new Label { Text = text, Location = new Point(x, y), AutoSize = true, Font = new Font("Segoe UI", 9F) };
-        private TextBox CreateTextBox(int x, int y, int width = 180) => new TextBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F) };
+        private Label CreateAlignedLabel(string text) => new Label { Text = text, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI", 9F) };
+        private Label CreateLabel(string text, int x, int y) => CreateAlignedLabel(text);
+        private TextBox CreateTextBox() => new TextBox { Font = new Font("Segoe UI", 9F) };
         private Button CreateStyledButton(string text, Color color, EventHandler onClick)
         {
             var button = new Button { Text = text, Size = new Size(150, 40), Font = new Font("Segoe UI", 10, FontStyle.Bold), BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Margin = new Padding(10, 10, 0, 0) };

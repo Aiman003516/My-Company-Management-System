@@ -18,7 +18,7 @@ namespace MyCompany_Management_System
         public DepartmentsControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             dbManager = new DatabaseManager();
 
             var mainLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
@@ -28,7 +28,6 @@ namespace MyCompany_Management_System
             var gridPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 20, 20, 10) };
             var lblGridTitle = new Label { Text = "الأقسام الحالية", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 14, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
 
-            // --- Search Bar Panel ---
             var searchPanel = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 45, Padding = new Padding(0, 5, 0, 5), FlowDirection = FlowDirection.LeftToRight };
             txtSearch = new TextBox { Name = "txtSearch", Font = new Font("Segoe UI", 10), Width = 250, Height = 35, Margin = new Padding(0, 5, 0, 0) };
             txtSearch.TextChanged += new EventHandler(txtSearch_TextChanged);
@@ -47,11 +46,40 @@ namespace MyCompany_Management_System
             var inputPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 10, 20, 20), BackColor = Color.White };
             var lblInputTitle = new Label { Text = "تفاصيل القسم", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
 
-            int labelX = 20, textX = 150, startY = 50, spacing = 40;
-            txtDepartmentName = CreateTextBox(textX, startY);
-            cmbManagerID = CreateComboBox(textX, startY + spacing);
-            cmbLocation = CreateComboBox(textX, startY + 2 * spacing);
-            inputPanel.Controls.AddRange(new Control[] { CreateLabel("اسم القسم:", labelX, startY), txtDepartmentName, CreateLabel("المدير:", labelX, startY + spacing), cmbManagerID, CreateLabel("الموقع:", labelX, startY + 2 * spacing), cmbLocation });
+            // --- START: New TableLayoutPanel for inputs ---
+            var fieldsTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 4 // 3 rows for controls, 1 for spacer
+            };
+
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F)); // Column for labels
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));  // Column for inputs
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 0
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 1
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Row 2
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F)); // Spacer row
+
+            txtDepartmentName = CreateTextBox();
+            cmbManagerID = CreateComboBox();
+            cmbLocation = CreateComboBox();
+
+            // Add controls to the table grid
+            fieldsTable.Controls.Add(CreateAlignedLabel("اسم القسم:"), 0, 0);
+            fieldsTable.Controls.Add(txtDepartmentName, 1, 0);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("المدير:"), 0, 1);
+            fieldsTable.Controls.Add(cmbManagerID, 1, 1);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("الموقع:"), 0, 2);
+            fieldsTable.Controls.Add(cmbLocation, 1, 2);
+
+            foreach (Control c in new Control[] { txtDepartmentName, cmbManagerID, cmbLocation })
+            {
+                c.Dock = DockStyle.Fill;
+            }
+            // --- END: New TableLayoutPanel for inputs ---
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.LeftToRight, Height = 60, Padding = new Padding(0, 0, 5, 0) };
             btnAddDepartment = CreateStyledButton("إضافة قسم", Color.FromArgb(70, 115, 115), btnAddDepartment_Click);
@@ -65,16 +93,29 @@ namespace MyCompany_Management_System
             btnRefresh.Click += new EventHandler(btnRefresh_Click);
             buttonPanel.Controls.AddRange(new Control[] { btnAddDepartment, btnUpdate, btnDelete, btnCancel, btnRefresh });
 
-            inputPanel.Controls.AddRange(new Control[] { lblInputTitle, buttonPanel });
+            inputPanel.Controls.Add(fieldsTable); // Add the new table
+            inputPanel.Controls.Add(lblInputTitle);
+            inputPanel.Controls.Add(buttonPanel);
+
             mainLayout.Controls.AddRange(new Control[] { gridPanel, inputPanel });
             this.Controls.Add(mainLayout);
             this.Load += new EventHandler(DepartmentsControl_Load);
         }
 
         #region Helper Methods and Events
-        private Label CreateLabel(string text, int x, int y) { return new Label { Text = text, Location = new Point(x, y), AutoSize = true, Font = new Font("Segoe UI", 9F) }; }
-        private TextBox CreateTextBox(int x, int y) { return new TextBox { Location = new Point(x, y), Size = new Size(220, 25), Font = new Font("Segoe UI", 9F) }; }
-        private ComboBox CreateComboBox(int x, int y) { return new ComboBox { Location = new Point(x, y), Size = new Size(220, 25), Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList }; }
+        private Label CreateAlignedLabel(string text)
+        {
+            return new Label
+            {
+                Text = text,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleRight,
+                Font = new Font("Segoe UI", 9F)
+            };
+        }
+        private Label CreateLabel(string text, int x, int y) { return CreateAlignedLabel(text); }
+        private TextBox CreateTextBox() { return new TextBox { Font = new Font("Segoe UI", 9F) }; }
+        private ComboBox CreateComboBox() { return new ComboBox { Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList }; }
         private Button CreateStyledButton(string text, Color color, EventHandler onClick) { var button = new Button { Text = text, Size = new Size(150, 40), Font = new Font("Segoe UI", 10, FontStyle.Bold), BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Margin = new Padding(10, 10, 0, 0) }; button.FlatAppearance.BorderSize = 0; button.Click += onClick; return button; }
         private void StyleDataGridView(DataGridView dgv) { dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(15, 61, 62); dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White; dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold); dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter; dgv.EnableHeadersVisualStyles = false; dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9.75F); dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(70, 115, 115); dgv.DefaultCellStyle.SelectionForeColor = Color.White; dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(238, 239, 249); dgv.GridColor = Color.Gainsboro; }
 
@@ -86,7 +127,7 @@ namespace MyCompany_Management_System
         private void txtSearch_TextChanged(object sender, EventArgs e)
         {
             dgvDepartments.DataSource = dbManager.SearchDepartments(txtSearch.Text);
-            SetDataGridViewHeaders(); // Re-apply headers after search
+            SetDataGridViewHeaders();
         }
 
         private void btnClearSearch_Click(object sender, EventArgs e)
@@ -145,21 +186,20 @@ namespace MyCompany_Management_System
         private void LoadDepartments()
         {
             dgvDepartments.DataSource = dbManager.GetDepartments();
-            SetDataGridViewHeaders(); // Call the method to set headers in Arabic
+            SetDataGridViewHeaders();
         }
         private void ClearInputFields() { txtDepartmentName.Clear(); cmbManagerID.SelectedIndex = -1; cmbLocation.SelectedIndex = -1; }
 
         private void SetDataGridViewHeaders()
         {
             if (dgvDepartments.DataSource == null) return;
-
-            // Dictionary to map original column names to their Arabic translations
             var columnHeaders = new Dictionary<string, string>
             {
                 { "DepartmentID", "المعرف" },
                 { "DepartmentName", "اسم القسم" },
                 { "ManagerID", "معرف المدير" },
-                { "Location", "الموقع" }
+                { "Location", "الموقع" },
+                {"FullName", "اسم المدير"} // Added for manager name display
             };
 
             foreach (DataGridViewColumn column in dgvDepartments.Columns)

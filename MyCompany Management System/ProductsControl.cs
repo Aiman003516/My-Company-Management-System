@@ -22,7 +22,7 @@ namespace MyCompany_Management_System
         public ProductsControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             dbManager = new DatabaseManager();
 
             var mainLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
@@ -50,37 +50,55 @@ namespace MyCompany_Management_System
             var inputPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 10, 20, 20), BackColor = Color.White };
             var lblInputTitle = new Label { Text = "تفاصيل المنتج", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
 
-            picProductImage = new PictureBox { Location = new Point(20, 50), Size = new Size(100, 100), BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Gainsboro };
-            btnBrowseImage = new Button { Text = "استعراض...", Location = new Point(20, 155), Size = new Size(100, 30), Font = new Font("Segoe UI", 9F) };
+            var picturePanel = new Panel { Dock = DockStyle.Left, Width = 140 };
+            picProductImage = new PictureBox { Dock = DockStyle.Top, Height = 100, BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Gainsboro, Margin = new Padding(10, 0, 10, 5) };
+            btnBrowseImage = new Button { Text = "استعراض...", Dock = DockStyle.Top, Height = 30, Font = new Font("Segoe UI", 9F), Margin = new Padding(10, 0, 10, 0) };
             btnBrowseImage.Click += new EventHandler(btnBrowseImage_Click);
+            picturePanel.Controls.Add(btnBrowseImage);
+            picturePanel.Controls.Add(picProductImage);
 
-            int col1_label_x = 150;
-            int col1_input_x = col1_label_x + 110;
-            int row_start_y = 50;
-            int row_spacing = 38;
+            var fieldsTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 4
+            };
 
-            inputPanel.Controls.Add(CreateLabel("اسم المنتج:", col1_label_x, row_start_y));
-            txtProductName = CreateTextBox(col1_input_x, row_start_y);
-            inputPanel.Controls.Add(txtProductName);
-            inputPanel.Controls.Add(CreateLabel("الفئة:", col1_label_x, row_start_y + row_spacing));
-            cmbCategory = CreateComboBox(col1_input_x, row_start_y + row_spacing);
-            inputPanel.Controls.Add(cmbCategory);
-            inputPanel.Controls.Add(CreateLabel("الوصف:", col1_label_x, row_start_y + 2 * row_spacing));
-            txtDescription = new TextBox { Location = new Point(col1_input_x, row_start_y + 2 * row_spacing), Size = new Size(180, 58), Font = new Font("Segoe UI", 9F), Multiline = true };
-            inputPanel.Controls.Add(txtDescription);
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            int col2_label_x = col1_input_x + 220;
-            int col2_input_x = col2_label_x + 70;
+            txtProductName = CreateTextBox();
+            cmbCategory = CreateComboBox();
+            txtDescription = new TextBox { Font = new Font("Segoe UI", 9F), Multiline = true, Dock = DockStyle.Fill };
+            cmbSupplierID = CreateComboBox();
+            txtPrice = CreateTextBox();
+            numStockQuantity = new NumericUpDown { Font = new Font("Segoe UI", 9F), Maximum = 10000, Dock = DockStyle.Fill };
 
-            inputPanel.Controls.Add(CreateLabel("المورد:", col2_label_x, row_start_y));
-            cmbSupplierID = CreateComboBox(col2_input_x, row_start_y);
-            inputPanel.Controls.Add(cmbSupplierID);
-            inputPanel.Controls.Add(CreateLabel("السعر:", col2_label_x, row_start_y + row_spacing));
-            txtPrice = CreateTextBox(col2_input_x, row_start_y + row_spacing);
-            inputPanel.Controls.Add(txtPrice);
-            inputPanel.Controls.Add(CreateLabel("المخزون:", col2_label_x, row_start_y + 2 * row_spacing));
-            numStockQuantity = new NumericUpDown { Location = new Point(col2_input_x, row_start_y + 2 * row_spacing), Size = new Size(180, 25), Font = new Font("Segoe UI", 9F), Maximum = 10000 };
-            inputPanel.Controls.Add(numStockQuantity);
+            fieldsTable.Controls.Add(CreateAlignedLabel("اسم المنتج:"), 0, 0);
+            fieldsTable.Controls.Add(txtProductName, 1, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("المورد:"), 2, 0);
+            fieldsTable.Controls.Add(cmbSupplierID, 3, 0);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("الفئة:"), 0, 1);
+            fieldsTable.Controls.Add(cmbCategory, 1, 1);
+            fieldsTable.Controls.Add(CreateAlignedLabel("السعر:"), 2, 1);
+            fieldsTable.Controls.Add(txtPrice, 3, 1);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("الوصف:"), 0, 2);
+            fieldsTable.Controls.Add(txtDescription, 1, 2);
+            fieldsTable.Controls.Add(CreateAlignedLabel("المخزون:"), 2, 2);
+            fieldsTable.Controls.Add(numStockQuantity, 3, 2);
+
+            foreach (Control c in new Control[] { txtProductName, cmbCategory, cmbSupplierID, txtPrice })
+            {
+                c.Dock = DockStyle.Fill;
+            }
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.LeftToRight, Height = 60, Padding = new Padding(0, 0, 5, 0) };
             btnAddProduct = CreateStyledButton("إضافة منتج", Color.FromArgb(70, 115, 115), btnAddProduct_Click);
@@ -94,7 +112,10 @@ namespace MyCompany_Management_System
             btnCancel.Click += new EventHandler(btnCancel_Click);
             buttonPanel.Controls.AddRange(new Control[] { btnAddProduct, btnUpdate, btnDelete, btnCancel, btnRefresh });
 
-            inputPanel.Controls.AddRange(new Control[] { lblInputTitle, picProductImage, btnBrowseImage, buttonPanel });
+            inputPanel.Controls.Add(fieldsTable);
+            inputPanel.Controls.Add(picturePanel);
+            inputPanel.Controls.Add(lblInputTitle);
+            inputPanel.Controls.Add(buttonPanel);
 
             mainLayout.Controls.Add(gridPanel, 0, 0);
             mainLayout.Controls.Add(inputPanel, 0, 1);
@@ -103,9 +124,10 @@ namespace MyCompany_Management_System
         }
 
         #region Helper Methods
-        private Label CreateLabel(string text, int x, int y) => new Label { Text = text, Location = new Point(x, y), AutoSize = true, Font = new Font("Segoe UI", 9F) };
-        private TextBox CreateTextBox(int x, int y, int width = 180) => new TextBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F) };
-        private ComboBox CreateComboBox(int x, int y, int width = 180) => new ComboBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList };
+        private Label CreateAlignedLabel(string text) => new Label { Text = text, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI", 9F) };
+        private Label CreateLabel(string text, int x, int y) => CreateAlignedLabel(text);
+        private TextBox CreateTextBox() => new TextBox { Font = new Font("Segoe UI", 9F) };
+        private ComboBox CreateComboBox() => new ComboBox { Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList };
         private Button CreateStyledButton(string text, Color color, EventHandler onClick)
         {
             var button = new Button { Text = text, Size = new Size(150, 40), Font = new Font("Segoe UI", 10, FontStyle.Bold), BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Margin = new Padding(10, 10, 0, 0) };

@@ -56,7 +56,8 @@ namespace MyCompany_Management_System
 
             var rightPanel = new Panel { Dock = DockStyle.Fill }; // Will appear on the left
 
-            var lblSignUpTitle = new Label { Text = "تسجيل مستخدم جديد", Font = new Font("Segoe UI", 18, FontStyle.Bold), Size = new Size(300, 40), Location = new Point(40, 40), RightToLeft = RightToLeft.No };
+            // FIXED: Removed 'RightToLeft = RightToLeft.No' to allow proper RTL alignment
+            var lblSignUpTitle = new Label { Text = "تسجيل مستخدم جديد", Font = new Font("Segoe UI", 18, FontStyle.Bold), Size = new Size(300, 40), Location = new Point(40, 40), TextAlign = ContentAlignment.TopRight };
             var lblUsername = new Label { Text = "اسم المستخدم", Font = new Font("Segoe UI", 10), Location = new Point(40, 100), AutoSize = true };
             txtUsername = new TextBox { Location = new Point(40, 125), Size = new Size(320, 30), Font = new Font("Segoe UI", 10) };
             var lblPassword = new Label { Text = "كلمة المرور", Font = new Font("Segoe UI", 10), Location = new Point(40, 170), AutoSize = true };

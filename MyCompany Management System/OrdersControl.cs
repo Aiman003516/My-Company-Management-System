@@ -19,7 +19,7 @@ namespace MyCompany_Management_System
         public OrdersControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             dbManager = new DatabaseManager();
 
             var mainLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
@@ -47,22 +47,47 @@ namespace MyCompany_Management_System
             var inputPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 10, 20, 20), BackColor = Color.White };
             var lblInputTitle = new Label { Text = "تفاصيل الطلب", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
 
-            int col1X = 20;
-            int col2X = 420;
-            int startY = 50;
-            int spacing = 40;
+            var fieldsTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 4
+            };
 
-            inputPanel.Controls.Add(CreateLabel("العميل:", col1X, startY));
-            cmbCustomerID = CreateComboBox(col1X + 130, startY);
-            inputPanel.Controls.Add(CreateLabel("تاريخ الطلب:", col1X, startY + spacing));
-            dtpOrderDate = new DateTimePicker { Location = new Point(col1X + 130, startY + spacing), Size = new Size(220, 25), Font = new Font("Segoe UI", 9F), Format = DateTimePickerFormat.Short };
-            inputPanel.Controls.Add(CreateLabel("عنوان الشحن:", col1X, startY + 2 * spacing));
-            txtShippingAddress = new TextBox { Location = new Point(col1X + 130, startY + 2 * spacing), Size = new Size(220, 58), Font = new Font("Segoe UI", 9F), Multiline = true };
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 
-            inputPanel.Controls.Add(CreateLabel("المبلغ الإجمالي:", col2X, startY));
-            txtTotalAmount = CreateTextBox(col2X + 110, startY);
-            inputPanel.Controls.Add(CreateLabel("الحالة:", col2X, startY + spacing));
-            cmbStatus = CreateComboBox(col2X + 110, startY + spacing);
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            cmbCustomerID = CreateComboBox();
+            dtpOrderDate = new DateTimePicker { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9F), Format = DateTimePickerFormat.Short };
+            txtShippingAddress = new TextBox { Font = new Font("Segoe UI", 9F), Multiline = true, Dock = DockStyle.Fill };
+            txtTotalAmount = CreateTextBox();
+            cmbStatus = CreateComboBox();
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("العميل:"), 0, 0);
+            fieldsTable.Controls.Add(cmbCustomerID, 1, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("المبلغ الإجمالي:"), 2, 0);
+            fieldsTable.Controls.Add(txtTotalAmount, 3, 0);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("تاريخ الطلب:"), 0, 1);
+            fieldsTable.Controls.Add(dtpOrderDate, 1, 1);
+            fieldsTable.Controls.Add(CreateAlignedLabel("الحالة:"), 2, 1);
+            fieldsTable.Controls.Add(cmbStatus, 3, 1);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("عنوان الشحن:"), 0, 2);
+            fieldsTable.Controls.Add(txtShippingAddress, 1, 2);
+            fieldsTable.SetColumnSpan(txtShippingAddress, 3); // Make address span 3 columns
+
+            foreach (Control c in new Control[] { cmbCustomerID, txtTotalAmount, cmbStatus })
+            {
+                c.Dock = DockStyle.Fill;
+            }
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.LeftToRight, Height = 60, Padding = new Padding(0, 0, 5, 0) };
             btnAddOrder = CreateStyledButton("إضافة طلب", Color.FromArgb(70, 115, 115), btnAddOrder_Click);
@@ -76,7 +101,9 @@ namespace MyCompany_Management_System
             btnCancel.Click += new EventHandler(btnCancel_Click);
             buttonPanel.Controls.AddRange(new Control[] { btnAddOrder, btnUpdate, btnDelete, btnCancel, btnRefresh });
 
-            inputPanel.Controls.AddRange(new Control[] { lblInputTitle, cmbCustomerID, dtpOrderDate, txtShippingAddress, txtTotalAmount, cmbStatus, buttonPanel });
+            inputPanel.Controls.Add(fieldsTable);
+            inputPanel.Controls.Add(lblInputTitle);
+            inputPanel.Controls.Add(buttonPanel);
 
             mainLayout.Controls.Add(gridPanel, 0, 0);
             mainLayout.Controls.Add(inputPanel, 0, 1);
@@ -85,9 +112,10 @@ namespace MyCompany_Management_System
         }
 
         #region Helper Methods
-        private Label CreateLabel(string text, int x, int y) => new Label { Text = text, Location = new Point(x, y), AutoSize = true, Font = new Font("Segoe UI", 9F) };
-        private TextBox CreateTextBox(int x, int y, int width = 220) => new TextBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F) };
-        private ComboBox CreateComboBox(int x, int y, int width = 220) => new ComboBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList };
+        private Label CreateAlignedLabel(string text) => new Label { Text = text, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI", 9F) };
+        private Label CreateLabel(string text, int x, int y) => CreateAlignedLabel(text);
+        private TextBox CreateTextBox() => new TextBox { Font = new Font("Segoe UI", 9F) };
+        private ComboBox CreateComboBox() => new ComboBox { Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList };
         private Button CreateStyledButton(string text, Color color, EventHandler onClick)
         {
             var button = new Button { Text = text, Size = new Size(150, 40), Font = new Font("Segoe UI", 10, FontStyle.Bold), BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Margin = new Padding(10, 10, 0, 0) };
@@ -252,7 +280,7 @@ namespace MyCompany_Management_System
             dtpOrderDate.Value = DateTime.Now;
             txtShippingAddress.Clear();
             txtTotalAmount.Clear();
-            cmbStatus.SelectedIndex = 0;
+            if (cmbStatus.Items.Count > 0) cmbStatus.SelectedIndex = 0;
         }
 
         private void SetDataGridViewHeaders()
@@ -262,6 +290,7 @@ namespace MyCompany_Management_System
             {
                 { "OrderID", "معرف الطلب" },
                 { "CustomerID", "معرف العميل" },
+                { "CustomerName", "اسم العميل" },
                 { "OrderDate", "تاريخ الطلب" },
                 { "ShippingAddress", "عنوان الشحن" },
                 { "TotalAmount", "المبلغ الإجمالي" },

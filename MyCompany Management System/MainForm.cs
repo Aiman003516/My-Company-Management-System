@@ -35,6 +35,8 @@ namespace MyCompany_Management_System
             this.Size = new Size(1200, 750);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.MinimumSize = new Size(1000, 600);
+            this.RightToLeft = RightToLeft.Yes;
+            this.RightToLeftLayout = true;
 
             leftPanel = new FlowLayoutPanel
             {
@@ -48,11 +50,10 @@ namespace MyCompany_Management_System
 
             mainPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(210, 232, 227) };
 
-            statusStrip = new StatusStrip { Dock = DockStyle.Bottom, BackColor = Color.FromArgb(15, 61, 62), ForeColor = Color.White, Padding = new Padding(5, 0, 0, 0) };
+            statusStrip = new StatusStrip { Dock = DockStyle.Bottom, BackColor = Color.FromArgb(15, 61, 62), ForeColor = Color.White, Padding = new Padding(5, 0, 0, 0), RightToLeft = RightToLeft.No };
             lblCurrentUser = new ToolStripStatusLabel("Logged in as: " + UserSession.Username);
             statusStrip.Items.Add(lblCurrentUser);
 
-            // --- MODIFIED: Reduced width to account for the vertical scrollbar ---
             const int controlWidth = 158;
             topSpacer = new Label { Height = 20, Width = controlWidth };
             userIconPictureBox = new PictureBox { Image = Properties.Resources.favicon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(controlWidth, 60), Padding = new Padding(10) };
@@ -73,6 +74,9 @@ namespace MyCompany_Management_System
             btnReports = CreateNavButton("التقارير", Properties.Resources.list.ToBitmap(), btnReports_Click);
             btnLogout = CreateNavButton("تسجيل خروج", Properties.Resources.logout.ToBitmap(), btnLogout_Click);
 
+            // --- CUSTOMIZATION: Make Logout button red ---
+            btnLogout.BackColor = Color.FromArgb(192, 57, 43);
+
             leftPanel.Controls.AddRange(new Control[] {
                 topSpacer,
                 userIconPictureBox,
@@ -88,8 +92,8 @@ namespace MyCompany_Management_System
                 btnOrders,
                 btnInvoices,
                 btnPermissions,
-                btnSettings,
                 btnReports,
+                btnSettings,
                 btnLogout
             });
 
@@ -116,19 +120,30 @@ namespace MyCompany_Management_System
             Bitmap scaledImage = new Bitmap(image, new Size(20, 20));
             var button = new Button
             {
-                Text = " " + text,
+                Text = text,
                 Image = scaledImage,
-                ImageAlign = ContentAlignment.MiddleLeft,
-                TextImageRelation = TextImageRelation.ImageBeforeText,
-                // --- MODIFIED: Reduced width to account for the vertical scrollbar ---
+
+                // --- REVISED FIX: Force LTR for precise control ---
+                RightToLeft = RightToLeft.No, // Force LTR rendering on the button itself.
+
+                // Set the order to be [Text] followed by the [Image].
+                TextImageRelation = TextImageRelation.TextBeforeImage,
+
+                // **THE KEY CHANGE**: Align BOTH text and image to the MiddleRight.
+                // This forces them to group together on the right side.
+                TextAlign = ContentAlignment.MiddleRight,
+                ImageAlign = ContentAlignment.MiddleRight, // This ensures the image sticks to the text.
+
+                // Add some padding to prevent the content from touching the edge.
+                Padding = new Padding(0, 0, 15, 0),
+
+                // --- Other properties ---
                 Width = 158,
-                Margin = new Padding(3, 0, 3, 3), // Added a small bottom margin for spacing
+                Margin = new Padding(3, 0, 3, 3),
                 Height = 40,
                 FlatStyle = FlatStyle.Flat,
                 FlatAppearance = { BorderSize = 0 },
                 ForeColor = Color.White,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(15, 0, 0, 0),
                 Font = new Font("Segoe UI", 10F)
             };
             button.Click += clickEvent;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -16,16 +17,18 @@ namespace MyCompany_Management_System
         public ReportsControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             reportManager = new ReportManager();
 
             var mainPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
-            var lblTitle = new Label { Text = "تقارير النظام", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 14, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
+            // FIXED: Changed alignment to MiddleRight for proper RTL display
+            var lblTitle = new Label { Text = "تقارير النظام", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 14, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleRight };
 
-            var topBarPanel = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(0, 5, 0, 10), RightToLeft = RightToLeft.No };
+            // FIXED: Changed RightToLeft to Yes for proper RTL flow
+            var topBarPanel = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(0, 5, 0, 10), RightToLeft = RightToLeft.Yes };
 
-            var lblSelect = new Label { Text = "اختر تقريراً:", Font = new Font("Segoe UI", 10), AutoSize = true, Margin = new Padding(0, 8, 5, 0) };
-            cmbSelectReport = new ComboBox { Font = new Font("Segoe UI", 10), Width = 250, DropDownStyle = ComboBoxStyle.DropDownList };
+            var lblSelect = new Label { Text = "اختر تقريراً:", Font = new Font("Segoe UI", 10), AutoSize = true, Margin = new Padding(5, 8, 0, 0) }; // Adjusted margin for RTL
+            cmbSelectReport = new ComboBox { Font = new Font("Segoe UI", 10), Width = 250, DropDownStyle = ComboBoxStyle.DropDownList, RightToLeft = RightToLeft.No }; // Keep dropdown LTR for readability
             cmbSelectReport.SelectedIndexChanged += new EventHandler(cmbSelectReport_SelectedIndexChanged);
 
             btnExport = new Button
@@ -42,6 +45,7 @@ namespace MyCompany_Management_System
             btnExport.FlatAppearance.BorderSize = 0;
             btnExport.Click += new EventHandler(btnExport_Click);
 
+            // Note: The order is visually reversed in RTL. Label -> ComboBox -> Button
             topBarPanel.Controls.AddRange(new Control[] { lblSelect, cmbSelectReport, btnExport });
 
             dgvReportData = new DataGridView { Dock = DockStyle.Fill, AllowUserToAddRows = false, ReadOnly = true, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, RowHeadersVisible = false, BackgroundColor = Color.White };
@@ -86,7 +90,88 @@ namespace MyCompany_Management_System
                 case "سجل الفواتير": reportData = reportManager.GetInvoiceHistoryReport(); break;
             }
             dgvReportData.DataSource = reportData;
+
+            // ADDED: Call the new translation method after loading data
+            TranslateDataGridViewHeaders();
+
             btnExport.Enabled = (reportData != null && reportData.Rows.Count > 0);
+        }
+
+        // NEW METHOD: Translates the DataGridView headers to Arabic
+        private void TranslateDataGridViewHeaders()
+        {
+            if (dgvReportData.Columns.Count == 0) return;
+
+            var columnTranslations = new Dictionary<string, string>
+            {
+                // General
+                { "Status", "الحالة" },
+
+                // Employees Report
+                { "EmployeeID", "معرف الموظف" },
+                { "FirstName", "الاسم الأول" },
+                { "LastName", "اسم العائلة" },
+                { "Position", "المنصب" },
+                { "Email", "البريد الإلكتروني" },
+                { "PhoneNumber", "رقم الهاتف" },
+                { "HireDate", "تاريخ التعيين" },
+                { "DepartmentName", "اسم القسم" },
+
+                // Departments Report
+                { "DepartmentID", "معرف القسم" },
+                { "ManagerName", "اسم المدير" },
+                { "Location", "الموقع" },
+
+                // Projects Report
+                { "ProjectID", "معرف المشروع" },
+                { "ProjectName", "اسم المشروع" },
+                { "StartDate", "تاريخ البدء" },
+                { "EndDate", "تاريخ الانتهاء" },
+                { "Budget", "الميزانية" },
+                
+                // Tasks Report
+                { "TaskID", "معرف المهمة" },
+                { "TaskName", "اسم المهمة" },
+                { "AssignedTo", "مسندة إلى" },
+                { "DueDate", "تاريخ الاستحقاق" },
+
+                // Customers Report
+                { "CustomerID", "معرف العميل" },
+                { "CustomerName", "اسم العميل" },
+                { "ContactName", "اسم جهة الاتصال" },
+                { "Address", "العنوان" },
+
+                // Suppliers Report
+                { "SupplierID", "معرف المورد" },
+                { "SupplierName", "اسم المورد" },
+
+                // Products Report
+                { "ProductID", "معرف المنتج" },
+                { "ProductName", "اسم المنتج" },
+                { "Category", "الفئة" },
+                { "Price", "السعر" },
+                { "StockQuantity", "كمية المخزون" },
+
+                // Orders Report
+                { "OrderID", "معرف الطلب" },
+                { "OrderDate", "تاريخ الطلب" },
+                { "ShippingAddress", "عنوان الشحن" },
+                { "TotalAmount", "المبلغ الإجمالي" },
+
+                // Invoices Report
+                { "InvoiceID", "معرف الفاتورة" },
+                { "InvoiceDate", "تاريخ الفاتورة" },
+                { "PaymentDate", "تاريخ الدفع" },
+                { "Amount", "المبلغ" }
+            };
+
+            foreach (DataGridViewColumn column in dgvReportData.Columns)
+            {
+                if (columnTranslations.ContainsKey(column.Name))
+                {
+                    column.HeaderText = columnTranslations[column.Name];
+                }
+            }
         }
 
         private void btnExport_Click(object sender, EventArgs e)
@@ -106,8 +191,24 @@ namespace MyCompany_Management_System
                     {
                         using (var workbook = new XLWorkbook())
                         {
-                            var ws = workbook.Worksheets.Add(dt, "Report");
-                            ws.RightToLeft = true; // Set worksheet to RTL
+                            // Create a new DataTable for export with translated headers
+                            DataTable exportDt = new DataTable();
+                            foreach (DataGridViewColumn col in dgvReportData.Columns)
+                            {
+                                exportDt.Columns.Add(col.HeaderText); // Use translated header text
+                            }
+                            foreach (DataGridViewRow row in dgvReportData.Rows)
+                            {
+                                DataRow dataRow = exportDt.NewRow();
+                                for (int i = 0; i < dgvReportData.Columns.Count; i++)
+                                {
+                                    dataRow[i] = row.Cells[i].Value;
+                                }
+                                exportDt.Rows.Add(dataRow);
+                            }
+
+                            var ws = workbook.Worksheets.Add(exportDt, "Report");
+                            ws.RightToLeft = true;
                             workbook.SaveAs(sfd.FileName);
                         }
                         MessageBox.Show("تم تصدير البيانات بنجاح!", "نجاح", MessageBoxButtons.OK, MessageBoxIcon.Information, 0, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
@@ -125,6 +226,7 @@ namespace MyCompany_Management_System
             dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(15, 61, 62);
             dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter; // Center headers
             dgv.EnableHeadersVisualStyles = false;
             dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9.75F);
             dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.WhiteSmoke;

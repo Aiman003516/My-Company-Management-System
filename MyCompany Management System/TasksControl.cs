@@ -20,7 +20,7 @@ namespace MyCompany_Management_System
         public TasksControl()
         {
             this.BackColor = Color.FromArgb(210, 232, 227);
-            this.RightToLeft = RightToLeft.Yes; // Enable RTL for the entire control
+            this.RightToLeft = RightToLeft.Yes;
             dbManager = new DatabaseManager();
             InitializeComponentLayout();
             this.Load += new EventHandler(TasksControl_Load);
@@ -52,25 +52,52 @@ namespace MyCompany_Management_System
 
             var inputPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 10, 20, 20), BackColor = Color.White };
             lblInputTitle = new Label { Text = "تفاصيل المهمة", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.FromArgb(15, 61, 62), TextAlign = ContentAlignment.MiddleLeft };
-            int col1X = 20, col2X = 400, startY = 50, spacing = 40;
-            inputPanel.Controls.Add(CreateLabel("اسم المهمة:", col1X, startY));
-            txtTaskName = CreateTextBox(col1X + 80, startY, 280);
-            inputPanel.Controls.Add(txtTaskName);
-            inputPanel.Controls.Add(CreateLabel("الوصف:", col1X, startY + spacing));
-            txtDescription = new TextBox { Location = new Point(col1X + 80, startY + spacing), Size = new Size(280, 80), Font = new Font("Segoe UI", 9F), Multiline = true };
-            inputPanel.Controls.Add(txtDescription);
-            inputPanel.Controls.Add(CreateLabel("المشروع:", col2X, startY));
-            cmbProjectID = CreateComboBox(col2X + 110, startY, 220);
-            inputPanel.Controls.Add(cmbProjectID);
-            inputPanel.Controls.Add(CreateLabel("مسندة إلى:", col2X, startY + spacing));
-            cmbAssignedTo = CreateComboBox(col2X + 110, startY + spacing, 220);
-            inputPanel.Controls.Add(cmbAssignedTo);
-            inputPanel.Controls.Add(CreateLabel("تاريخ الاستحقاق:", col2X, startY + 2 * spacing));
-            dtpDueDate = new DateTimePicker { Location = new Point(col2X + 110, startY + 2 * spacing), Size = new Size(220, 25), Font = new Font("Segoe UI", 9F), Format = DateTimePickerFormat.Short };
-            inputPanel.Controls.Add(dtpDueDate);
-            inputPanel.Controls.Add(CreateLabel("الحالة:", col2X, startY + 3 * spacing));
-            cmbStatus = CreateComboBox(col2X + 110, startY + 3 * spacing, 220);
-            inputPanel.Controls.Add(cmbStatus);
+
+            var fieldsTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 5
+            };
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            fieldsTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fieldsTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            txtTaskName = CreateTextBox();
+            txtDescription = new TextBox { Font = new Font("Segoe UI", 9F), Multiline = true, Dock = DockStyle.Fill };
+            cmbProjectID = CreateComboBox();
+            cmbAssignedTo = CreateComboBox();
+            dtpDueDate = new DateTimePicker { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9F), Format = DateTimePickerFormat.Short };
+            cmbStatus = CreateComboBox();
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("اسم المهمة:"), 0, 0);
+            fieldsTable.Controls.Add(txtTaskName, 1, 0);
+            fieldsTable.Controls.Add(CreateAlignedLabel("المشروع:"), 2, 0);
+            fieldsTable.Controls.Add(cmbProjectID, 3, 0);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("الوصف:"), 0, 1);
+            fieldsTable.Controls.Add(txtDescription, 1, 1);
+            fieldsTable.SetRowSpan(txtDescription, 3);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("مسندة إلى:"), 2, 1);
+            fieldsTable.Controls.Add(cmbAssignedTo, 3, 1);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("تاريخ الاستحقاق:"), 2, 2);
+            fieldsTable.Controls.Add(dtpDueDate, 3, 2);
+
+            fieldsTable.Controls.Add(CreateAlignedLabel("الحالة:"), 2, 3);
+            fieldsTable.Controls.Add(cmbStatus, 3, 3);
+
+            foreach (Control c in new Control[] { txtTaskName, cmbProjectID, cmbAssignedTo, cmbStatus })
+            {
+                c.Dock = DockStyle.Fill;
+            }
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.LeftToRight, Height = 60, Padding = new Padding(0, 0, 5, 0) };
             btnAddTask = CreateStyledButton("إضافة مهمة", Color.FromArgb(70, 115, 115), btnAddTask_Click);
@@ -84,6 +111,7 @@ namespace MyCompany_Management_System
             btnRefresh.Click += new EventHandler(btnRefresh_Click);
             buttonPanel.Controls.AddRange(new Control[] { btnAddTask, btnUpdate, btnDelete, btnCancel, btnRefresh });
 
+            inputPanel.Controls.Add(fieldsTable);
             inputPanel.Controls.Add(lblInputTitle);
             inputPanel.Controls.Add(buttonPanel);
             mainLayout.Controls.Add(gridPanel, 0, 0);
@@ -92,9 +120,10 @@ namespace MyCompany_Management_System
         }
 
         #region Helper Methods
-        private Label CreateLabel(string text, int x, int y) { return new Label { Text = text, Location = new Point(x, y), AutoSize = true, Font = new Font("Segoe UI", 9F) }; }
-        private TextBox CreateTextBox(int x, int y, int width = 220) { return new TextBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F) }; }
-        private ComboBox CreateComboBox(int x, int y, int width = 220) { return new ComboBox { Location = new Point(x, y), Size = new Size(width, 25), Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList }; }
+        private Label CreateAlignedLabel(string text) => new Label { Text = text, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI", 9F) };
+        private Label CreateLabel(string text, int x, int y) => CreateAlignedLabel(text);
+        private TextBox CreateTextBox() => new TextBox { Font = new Font("Segoe UI", 9F) };
+        private ComboBox CreateComboBox() => new ComboBox { Font = new Font("Segoe UI", 9F), DropDownStyle = ComboBoxStyle.DropDownList };
         private Button CreateStyledButton(string text, Color color, EventHandler onClick) { var button = new Button { Text = text, Size = new Size(150, 40), Font = new Font("Segoe UI", 10, FontStyle.Bold), BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Margin = new Padding(10, 10, 0, 0) }; button.FlatAppearance.BorderSize = 0; button.Click += onClick; return button; }
         private void StyleDataGridView(DataGridView dgv) { dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(15, 61, 62); dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White; dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold); dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter; dgv.EnableHeadersVisualStyles = false; dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9.75F); dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(70, 115, 115); dgv.DefaultCellStyle.SelectionForeColor = Color.White; dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(238, 239, 249); dgv.GridColor = Color.Gainsboro; }
 
@@ -244,8 +273,8 @@ namespace MyCompany_Management_System
                 { "TaskID", "معرف المهمة" },
                 { "TaskName", "اسم المهمة" },
                 { "Description", "الوصف" },
-                { "ProjectID", "معرف المشروع" },
-                { "AssignedToEmployeeID", "معرف الموظف" },
+                { "ProjectName", "اسم المشروع" },
+                { "AssignedTo", "مسندة إلى" },
                 { "DueDate", "تاريخ الاستحقاق" },
                 { "Status", "الحالة" }
             };
